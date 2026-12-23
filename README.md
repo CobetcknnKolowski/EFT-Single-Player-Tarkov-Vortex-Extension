@@ -375,7 +375,7 @@ When a mod has an update, its **version becomes a clickable link** that takes yo
 
 #### Rate limits and tokens
 
-Without a token, GitHub allows 60 requests an hour, which a big mod list can use up in one check. A **GitHub Token** on your profile raises that to 5,000. The token only needs to *read public repositories*, so it needs no permissions at all.
+Without a token, GitHub allows 60 requests an hour, which a big mod list can use up in one check. A **GitHub Token** raises that to 5,000. You save it once, and every SPT profile uses it. The token only needs to *read public repositories*, so it needs no permissions at all.
 
 **Creating a GitHub token:**
 1. On GitHub, click your profile picture (top right), then **Settings**.
@@ -385,11 +385,13 @@ Without a token, GitHub allows 60 requests an hour, which a big mod list can use
 5. Under **Repository access**, choose **Public repositories**.
 6. Leave **Permissions** empty, and click **Generate token**.
 7. Copy the token now: GitHub only shows it once.
-8. In Vortex, go to the **Profiles** tab, edit your SPT profile, and paste it into **GitHub Token**. Each profile has its own token box.
+8. In Vortex, with SPT as the active game, open **Settings** and its **SPT** tab. (In Vortex's modern layout, the tab is on SPT's **Game settings** page.) Paste the token into **GitHub Token** and click **Save**.
 
-**Keep the token private:** Vortex writes your profile's settings, including the token, into `vortex.log`. Give it no permissions, and remove it from any log you share (see [When something goes wrong](#when-something-goes-wrong)).
+**Keep the token private:** the extension never writes it to the log, and only shows its last 4 characters after you save it. If GitHub refuses the token (expired or deleted), you get a warning and the checks carry on without it.
 
-GitLab and Codeberg rarely need a token. If they ask for one: on **GitLab**, click your avatar, then **Edit profile** > **Access tokens**, and create a token with only the `read_api` scope; on **Codeberg**, go to **Settings** > **Applications**, generate a token for **public repositories only** with **repository: Read** access. Paste them into **GitLab Token** or **Codeberg Token** on the profile.
+**Updating from v0.6.0 or older:** those versions kept a token in each profile. The first start of the new version moves it to the shared setting and clears it from your profiles. If your profiles had different tokens, one is kept and a notification says which.
+
+GitLab and Codeberg rarely need a token. If they ask for one: on **GitLab**, click your avatar, then **Edit profile** > **Access tokens**, and create a token with only the `read_api` scope; on **Codeberg**, go to **Settings** > **Applications**, generate a token for **public repositories only** with **repository: Read** access. Paste them into **GitLab Token** or **Codeberg Token** on the same **SPT** settings tab.
 
 </details>
 
@@ -401,7 +403,7 @@ The extension reports at three levels: a **notification** (what happened, to whi
 
 To find the log, use **Open Logs Folder** in the Mods page toolbar's **Open...** menu, and open `vortex.log`. When you [open an issue](../../issues), please attach the part of the log around the problem.
 
-**Before sharing a log:** search it for `Token` and delete the values. Vortex writes your profile's settings into the log, including any GitHub, GitLab or Codeberg token. If you have already posted a log with a token in it, delete that token on the website it came from and make a new one.
+**Before sharing a log:** search it for `Token` and delete any values. Extension v0.6.0 and older kept GitHub, GitLab and Codeberg tokens in the profile, and Vortex writes profile settings into the log, so older logs can still contain them. If you have already posted a log with a token in it, delete that token on the website it came from and make a new one.
 
 </details>
 
