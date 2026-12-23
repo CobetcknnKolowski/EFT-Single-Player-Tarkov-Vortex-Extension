@@ -5,25 +5,25 @@ A game extension for [Vortex](https://www.nexusmods.com/about/vortex/), the mod 
 
 ## AI Disclaimer
 
-Much of this extension's code was written with the help of AI. Every feature was planned, directed and reviewed by me, and the extension has been through hundreds of hours of hands-on testing with real mod lists and profiles from SPT 3.11.4 to 4.1.6. If something does not behave the way this page says, please [open an issue](https://github.com/CobetcknnKolowski/EFT-Single-Player-Tarkov-Vortex-Extension/issues).
+Much of this extension's code was written with the help of AI. With that said it has been through hundreds of hours of Personal use and testers with real mod lists and profiles from SPT 3.11.4 to 4.1.6. If something does not behave the way this page says, please [open an issue](https://github.com/CobetcknnKolowski/EFT-Single-Player-Tarkov-Vortex-Extension/issues).
 
-____
-
+----
+----
 <a name="faq"></a>
 ## FAQ
+  
+----
 
 <a name="who-is-this-for"></a>
 ### Who is this for?
-
 This extension is for people who want a mod manager, but are willing to put in some personal effort to maintain their mod lists: naming archives so they can be recognized, checking that mods are packaged correctly, and keeping an eye on updates.
 
 ----
 
 <a name="storage-space"></a>
 ### Why does Vortex "use" so much storage space?
-
 A Mod for Vortex "shows up" in up to four places:
-
+  
 1. **The archive you downloaded**, wherever your browser saved it.
 2. **Vortex's copy of that archive**, in Vortex's own archive folder.
 3. **The unpacked archive in the "Staging" folder**, where Vortex keeps every installed mod.
@@ -51,23 +51,26 @@ The staging and game folders are not really two full copies. With Vortex's **Har
 <a name="what-is-a-dependency"></a>
 ### What is a Dependency?
 
-A **dependency** is another mod that a mod needs in order to work. For example, many mods need a shared library mod such as WTT-CommonLib to be enabled too.
+A **Dependency** is a Rule created for a mod that describes a relationship to another mod. For example, if a mod relies on another mod to be installed, You can create a rule so that Vortex will track if the other mod is currently enabled.
 
-Vortex handles dependencies by **creating a rule for a mod**. A rule says what kind of relationship it is, and which other mod(s) it is about. When a mod's information is updated, the extension creates these rules from The Forge for you, and they show in the **Dependencies** column of the Mods page:
+When a mod has an Information Update is run, the extension creates these rules from The Forge for you, and they show in the **Dependencies** column of the Mods Panel:
+ - The Extension only automatically creates rules based on what a mod author has provided to the Forge, If the author made a mistake, such as still listing the 4.0 CommonLib version instead of the 4.1 version for a 4.1 mod update, you can clear/edit the rule to manually fix it and let the author POLITELY know.
 
 | Rule | Vortex calls it | Meaning |
 |---|---|---|
-| `requires` | Requires | This mod needs a matching mod to be **enabled**. Vortex warns you when there is none. |
-| `after` | Must deploy after | When both mods contain the same file, this mod's copy wins. |
-| `before` | Must deploy before | When both mods contain the same file, the other mod's copy wins. |
-| `conflicts` | Conflicts with / Can't be deployed together with | The two mods must not be enabled together. Used for mods The Forge marks as incompatible with Fika. |
+| `requires` | Requires | This mod requires a matching mod to be **enabled**. |
+| `after` | Must deploy after | When both mods contain the same file, this mod wins the overwrite. |
+| `before` | Must deploy before | When both mods contain the same file, the other mod wins the overwrite. |
+| `conflicts` | Conflicts with / Can't be deployed together with | The two mods must not be enabled together. The extension automatically creates FIKA fileExpression and logicalFileName Conflicts rules, If you set the current mod "Profile" as FIKA, then you'll get a warning if fika incompatible mods are enabled.|
+
+Vortex will warn you about issues by coloring the Dependency Icon Red, as well as coloring the specific rule being unmet red.
 
 A rule finds the other mod in one of two ways:
 
-- **By a piece of its archive name** (the rule's `fileExpression`). `*~M1219~*` means "any mod whose archive name contains `~M1219~`": the `*` stands for anything else in the name, such as the mod's name and version. This is why it is useful to put the Forge ID tag, `[~M####~]` or `[~A####~]`, in every archive name: one rule then finds every version of that mod, and the extension can make that rule for you (see [Getting a mod](#getting-a-mod)).
-- **By its Logical File Name** (the rule's `logicalFileName`, Vortex's grouping name). Say several different mods can each satisfy a requirement: give them all the same Logical File Name, and one rule looking for that name is satisfied by any of them.
+- **By parsing archive names** (the `fileExpression` parameter). `*~M1219~*` means "any mod whose archive name contains `~M1219~`": the `*` being wildcard strings. This is why it is useful to put the Forge ID tag, `[~M####~]` or `[~A####~]`, in every archive name: one rule then finds every version of that mod, and the extension can make that rule for you.
+- **By Logical File Name attributes** (the `logicalFileName` parameter). Say a mod has been updated by others and given new forge pages each time, like the Inventory Organzing Features series of mods. Instead of having to create conflict rules for each one with each other, you instead choose to use a more human readable logicalFileName value, such as ~ IOF ~ and then every version can stack with each other using Vortex's Variant system and you only need to choose the version that matches your SPT version.
 
-`after` and `before` only decide which mod's files win in Vortex. They do not change the order in which SPT loads mods.
+Note: `after` and `before` rules only decide which mod files win overwrite contests Vortex. They do not change the order in which SPT loads mods. (Future Plans include creating a Function to allow setting a load order in SPT, for compatibility with 3.11.4 and below *Shoutout to the 3.9.8 homies still hanging on*. 
 
 ----
 
@@ -81,7 +84,7 @@ The extension fills in a mod's Variant with the versions that file is made for, 
 - For a **mod**, it is the SPT versions the file supports, for example `4.1.6` or `~4.1.6`.
 - For an **addon**, it is the versions of its **parent mod** that it supports.
 
-The update checks use a mod's Variant to ask The Forge for the update that fits *that* file, so a 4.0 build and a 4.1 build of the same mod each get the right update. When a mod has no Variant, the SPT Version set on your Vortex profile is used.
+The update checks use a mod's Variant to find the update that fits *that* file, so a 4.0 build and a 4.1 build of the same mod each get the right one. A file for your profile's SPT line (such as 4.1) is checked against your profile's exact **SPT Version**. When a mod has no Variant, the SPT version in the archive name is used, or else your profile's.
 
 The value is a version range:
 
@@ -90,6 +93,7 @@ The value is a version range:
 | `4.1.6` | exactly 4.1.6 |
 | `~4.1.6` | 4.1.6 or a newer 4.1.x |
 | `^4.1.0` | 4.1.0 or newer, below 5.0.0 |
+| `~4.1.0 \|\| ~5.0.0` | any 4.1.x, or any 5.0.x |
 | `>=4.0.0 <4.2.0` | from 4.0.0 up to, but not including, 4.2.0 |
 
 ----
@@ -122,7 +126,7 @@ ____
 
 **Step 4.** Go to the **SPT** tab in the left menu, **Game Settings** section. Review the **Staging Folder**, and make sure the **Deployment** method is **Hardlink**. In other words, the staging folder should be on the same drive as your game folder.
 
-**Step 5.** On the **Profiles** tab, edit your SPT profile and set its **SPT Version** (for example `4.1.6`).
+**Step 5.** On the **Profiles** tab, edit your SPT profile and set its **SPT Version** to the exact version you play (for example `5.0.0` or `4.1.7`). The update checks and version warnings depend on it, so change it when you update SPT.
 
 ### Part 2: Mod Installation
 
@@ -137,7 +141,7 @@ ____
 
 **Step 4.** If your archive was named correctly, the extension automatically asks The Forge (and the mod's source code repository) for the mod's information and fills it into Vortex for you: its thumbnail, short description, version, Variant, Forge GUID and category, Addon ID and Parent Mod ID, its dependency rules, and links to its source code and web page.
 
-**Step 5.** If you received no warnings about any issues, go to the menu in the top right and click the rocket symbol to **Deploy** your mods.
+**Step 5.** If you received no warnings about any issues, go to the menu in the top right and click the rocket symbol to **Deploy** your mods (newer Vortex versions call this **Apply**).
 
 **Step 6.** After deploying, start the **SPT Server** and **SPT Launcher** with their shortcuts in the lower left.
 - **6.1** The server may complain about empty folders with "missing" assemblies. As long as none of them is a mod you expected to be installed, you can safely ignore these warnings. (As somebody with four 4.1.x profiles, I have quite a few empty folders for mods I am not currently using.)
@@ -179,7 +183,9 @@ Open the archive and look at its top level:
 | A single extra folder around those (`ExampleMod-1.2.0/BepInEx/...`) | The installer removes the extra folder for you. |
 | The mod's own folder (`ExampleMod/...`), or `plugins`, `mods` or `profiles` | Packed to be extracted *into* a folder. **Repack it** (below). You get an "Unusual Mod Structure Detected" warning for `plugins`, `mods` and `profiles`. |
 
-On SPT 4.1 the server's `user` folder lives inside `SPT_Runtime` (inside `SPT` on 4.0). An archive with `user` at the top only fits SPT 3.11.
+On SPT 4.1 and 5.0 the server's `user` folder lives inside `SPT_Runtime` (inside `SPT` on 4.0). An archive with `user` at the top only fits SPT 3.11.
+
+**SPT 5.0 uses the same folders as 4.1, but not the same mods.** Client mods for 4.1 cannot run on 5.0, and server mods have to be rebuilt for it. Check that a download says it is for your SPT version.
 
 **To repack:** create the missing folders (for example `SPT_Runtime/user/mods`), extract the archive into them, and pack the top folder into a new archive, keeping the name and tag. `.7z` is usually smallest.
 
@@ -230,6 +236,10 @@ Updating a mod's information adds its dependency rules (see [What is a Dependenc
 
 A rule's **version match** says which versions of the other mod count. It follows [SemVer](https://semver.org) versioning and pattern matching (`*` is any version).
 
+#### Fika compatibility
+
+The Forge says whether each mod version is compatible with Fika. A mod marked **incompatible** gets `conflicts` rules with Fika, so Vortex shows "Incompatible mods enabled" and stops the deployment while both are enabled. The rules are added when a mod's information is updated, by the update checks, and when you change **Fika Compatibility** in the mod's details panel yourself. The Forge has no list of other mods that do not work together, so make a `conflicts` rule yourself for those.
+
 #### Making your own rules
 
 - **With Vortex (always available):** on the Mods page, drag the dependency icon of one mod onto another, then choose the rule type in the popup that opens.
@@ -242,8 +252,9 @@ When two enabled mods contain the same file, Vortex shows a conflict and wants i
 <a name="deploying"></a>
 ### 5. Deploying
 
-Click **Deploy** (the rocket). Around every deployment the extension:
-- **checks your SPT Version**: if the profile's SPT Version does not match the SPT folder layout (3.11, 4.0 or 4.1), you get a warning. Vortex won't stop the deployment, so fix any outstanding issues and deploy again;
+Click **Deploy** (the rocket; **Apply** in newer Vortex versions). Around every deployment the extension:
+- **checks your SPT Version**: if the profile's SPT Version does not match the installed SPT (3.11, 4.0, 4.1 or 5.0), you get a warning. Vortex won't stop the deployment, so fix any outstanding issues and deploy again;
+- **checks your enabled mods**: you get a list of the ones whose Variant is for another SPT version. Take it seriously: while one server mod for another SPT version is enabled, the SPT server loads **no** server mods at all;
 - **creates the empty folders** your enabled mods need, and removes the ones it created for mods you disabled (only if they are still empty);
 - **removes Vortex's folder marker files** (`__folder_managed_by_vortex`) from the deployed folders.
 
@@ -269,6 +280,7 @@ Start them **from Vortex**: that is how the extension knows when your session en
 |---|---|
 | `BepInEx/Config` | everything |
 | `SPT_Runtime/user/sptSettings` | everything |
+| `SPT_Runtime/user/config-presets` | everything (server settings changed in SPT's own config editor) |
 | `SPT_Runtime/user/mods` | only config files: `.ini`, `.cfg`, and `.json`/`.jsonc` files with "config" in their path |
 
 (`SPT_Runtime` is `SPT` on 4.0, and the SPT folder itself on 3.11.) SPT's own base settings in `SPT_Data/configs` are left out on purpose. The folder layout is kept inside the backup.
@@ -289,15 +301,25 @@ Because a backup keeps the game's folder layout, it is a ready-made starting poi
 
 Use **Check for updates** on the Mods page whenever you like. The extension also checks by itself **30 seconds** after SPT is activated, then **every 8 hours** while it stays active (counted from the last check of any kind).
 
-Each mod is checked on **The Forge** (it needs a GUID or Forge ID, and a version) and in its **source code repository** (it needs a Source Code Link and a version). An update is shown only when it is newer than what you have, and that newer version is not already installed as another copy of the same mod for the same SPT version.
+Each mod is checked on **The Forge** (it needs a GUID or Forge ID, and a version) and in its **source code repository** (it needs a Source Code Link and a version).
+
+What counts as an update:
+- It has to be **for the SPT version you use that file with**: your profile's SPT Version, or the file's own SPT line if you keep it for another profile.
+- Only the **newest copy** you have of a mod for each SPT line (4.0, 4.1, 5.0) is flagged. Older copies kept beside it are left alone, and nothing is flagged when the update is already installed.
+- A mod **enabled** in your profile but made for another SPT line is offered the version for your profile's SPT, even when it has the same version number. This is how you find 5.0 versions of your 4.1 mods.
+- Releases in a source code repository do not always say which SPT version they are for. The Forge's version list settles it where it can; pre-releases, and releases that clearly belong to another SPT version or another mod, are skipped.
+
+After a manual check, a notification sums up what was found, including updates that need a newer SPT than your profile's.
 
 When a mod has an update, its **version becomes a clickable link** that takes you directly to where the update is (The Forge, or the source code repository). Download the update, and repeat the file readiness steps from [Getting a mod](#getting-a-mod) before installing it.
+
+**Ignore Update Target:** for a suggested update that is wrong. Right-click the mod (or select several) and choose **Ignore Update Target**. That version, at that web address, is not shown again for that mod file; a newer version still is. **Undo** in the notification takes it back, and **Ignored Updates** in the mod's details panel lists what is ignored, with an **X** to remove an entry.
 
 **Skip Update:** tick it at the bottom of a mod's details panel (or in the Update Mod Information dialog) for mods that cannot be checked: released on Google Drive or Discord, or made by you. The update checks then leave the mod alone.
 
 #### Rate limits and tokens
 
-Without a token, GitHub allows 60 requests an hour, which a big mod list can use up in one check. A **GitHub Token** on your profile raises that to 5,000. The token only needs to *read public repositories*, so it needs no permissions at all.
+Without a token, GitHub allows 60 requests an hour, which a big mod list can use up in one check. A **GitHub Token** raises that to 5,000. You save it once, and every SPT profile uses it. The token only needs to *read public repositories*, so it needs no permissions at all.
 
 **Creating a GitHub token:**
 1. On GitHub, click your profile picture (top right), then **Settings**.
@@ -307,9 +329,13 @@ Without a token, GitHub allows 60 requests an hour, which a big mod list can use
 5. Under **Repository access**, choose **Public repositories**.
 6. Leave **Permissions** empty, and click **Generate token**.
 7. Copy the token now: GitHub only shows it once.
-8. In Vortex, go to the **Profiles** tab, edit your SPT profile, and paste it into **GitHub Token**. Each profile has its own token box.
+8. In Vortex, with SPT as the active game, open **Settings** and its **SPT** tab. (In Vortex's modern layout, the tab is on SPT's **Game settings** page.) Paste the token into **GitHub Token** and click **Save**.
 
-GitLab and Codeberg rarely need a token. If they ask for one: on **GitLab**, click your avatar, then **Edit profile** > **Access tokens**, and create a token with only the `read_api` scope; on **Codeberg**, go to **Settings** > **Applications**, generate a token for **public repositories only** with **repository: Read** access. Paste them into **GitLab Token** or **Codeberg Token** on the profile.
+**Keep the token private:** the extension never writes it to the log, and only shows its last 4 characters after you save it. If GitHub refuses the token (expired or deleted), you get a warning and the checks carry on without it.
+
+**Updating from v0.6.0 or older:** those versions kept a token in each profile. The first start of the new version moves it to the shared setting and clears it from your profiles. If your profiles had different tokens, one is kept and a notification says which.
+
+GitLab and Codeberg rarely need a token. If they ask for one: on **GitLab**, click your avatar, then **Edit profile** > **Access tokens**, and create a token with only the `read_api` scope; on **Codeberg**, go to **Settings** > **Applications**, generate a token for **public repositories only** with **repository: Read** access. Paste them into **GitLab Token** or **Codeberg Token** on the same **SPT** settings tab.
 
 <a name="when-something-goes-wrong"></a>
 ### 9. When something goes wrong
@@ -317,6 +343,8 @@ GitLab and Codeberg rarely need a token. If they ask for one: on **GitLab**, cli
 The extension reports at three levels: a **notification** (what happened, to which mod), an **INFO / WARN / ERROR** line in the Vortex log (the same, plus what failed), and **DEBUG** lines (every request and answer, and every decision).
 
 To find the log, use **Open Logs Folder** in the Mods page toolbar's **Open...** menu, and open `vortex.log`. When you [open an issue](https://github.com/CobetcknnKolowski/EFT-Single-Player-Tarkov-Vortex-Extension/issues), please attach the part of the log around the problem.
+
+**Before sharing a log:** search it for `Token` and delete any values. Extension v0.6.0 and older kept GitHub, GitLab and Codeberg tokens in the profile, and Vortex writes profile settings into the log, so older logs can still contain them. If you have already posted a log with a token in it, delete that token on the website it came from and make a new one.
 
 ____
 
